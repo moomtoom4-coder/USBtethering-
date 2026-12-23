@@ -161,6 +161,10 @@ fun UsbTetherApp(viewModel: TetherViewModel) {
         TetherViewModel.MSG_SESSION_RESET -> strings.msgSessionReset
         TetherViewModel.MSG_LOGS_CLEARED -> strings.msgLogsCleared
         TetherViewModel.MSG_REFRESHED -> strings.msgRefreshed
+        TetherViewModel.MSG_PROXY_STARTED -> strings.msgProxyStarted
+        TetherViewModel.MSG_PROXY_STOPPED -> strings.msgProxyStopped
+        TetherViewModel.MSG_PROXY_FAILED -> strings.msgProxyFailed
+        TetherViewModel.MSG_COMMAND_COPIED -> strings.msgCommandCopied
         else -> key
       }
     snackbarHostState.showSnackbar(msg)
@@ -295,6 +299,8 @@ fun UsbTetherApp(viewModel: TetherViewModel) {
                       onOpenHotspotSettings = viewModel::openHotspotSettings,
                       onOpenDeveloperOptions = viewModel::openDeveloperOptions,
                       onToggleMonitor = onToggleMonitor,
+                      onToggleProxy = viewModel::toggleProxy,
+                      onCommandCopied = viewModel::notifyCommandCopied,
                       modifier = contentModifier,
                     )
                   AppTab.NETWORK ->

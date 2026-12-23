@@ -121,6 +121,22 @@ data class AppStrings(
   val msgLogsCleared: String,
   val msgRefreshed: String,
   val msgUpToDate: String,
+  // USB Proxy (for Wi-Fi-only Huawei MatePad SE 11 without native USB tethering)
+  val sectionUsbProxy: String,
+  val proxyTitle: String,
+  val proxySubtitle: String,
+  val proxyCmdLabel: String,
+  val proxySettingLabel: String,
+  val copyBtn: String,
+  val proxyActiveBadge: String,
+  val proxyStoppedBadge: String,
+  val proxyStatsLabel: String,
+  val msgProxyStarted: String,
+  val msgProxyStopped: String,
+  val msgProxyFailed: String,
+  val msgCommandCopied: String,
+  val wifiOnlyNoticeTitle: String,
+  val wifiOnlyNoticeBody: String,
 ) {
   fun statusTitle(status: TetherStatus): String =
     when (status) {
@@ -160,6 +176,10 @@ data class AppStrings(
         if (this === KhmerStrings) "USB Tethering កំពុងដំណើរការ" else "USB tethering active"
       LogEventType.TETHER_STOPPED ->
         if (this === KhmerStrings) "USB Tethering បានបិទ" else "USB tethering stopped"
+      LogEventType.PROXY_STARTED ->
+        if (this === KhmerStrings) "បានបើក USB Proxy Server" else "USB Proxy server started"
+      LogEventType.PROXY_STOPPED ->
+        if (this === KhmerStrings) "បានបិទ USB Proxy Server" else "USB Proxy server stopped"
       LogEventType.SETTINGS_OPENED ->
         if (this === KhmerStrings) "បានបើកការកំណត់ Tethering" else "Opened tethering settings"
       LogEventType.DEV_OPTIONS_OPENED ->
@@ -217,15 +237,15 @@ val KhmerStrings =
     rowUsbTetherDesc = "ចែករំលែកអ៊ីនធឺណិតរបស់ Tablet តាមរយៈខ្សែ USB",
     rowBtTetherTitle = "Bluetooth tethering",
     rowBtTetherDesc = "អនុញ្ញាតឱ្យចែករំលែកបណ្តាញតាម Bluetooth",
-    rowHotspotTitle = "Personal Hotspot & AP",
-    rowHotspotDesc = "កំណត់ Security, AP band (2.4 GHz) និងរយៈពេលបិទ",
+    rowHotspotTitle = "Wi-Fi bridge / Hotspot",
+    rowHotspotDesc = "ចែករំលែក Wi-Fi បច្ចុប្បន្នទៅកាន់ឧបករណ៍ផ្សេង (ដូចលើ Tablet អ្នក)",
     rowAutoNotifyTitle = "ជូនដំណឹងស្វ័យប្រវត្តិពេលដោត USB",
     rowAutoNotifyDesc = "តាមដានការដោតខ្សែ USB ហើយបង្ហាញប៊ូតុងបើកភ្លាមៗ",
     rowSecurityLabel = "Security",
     rowApBandLabel = "AP band",
-    rowNoteTitle = "ចំណាំសំខាន់សម្រាប់ Huawei / Android",
+    rowNoteTitle = "មូលហេតុដែលគ្មាន USB tethering លើ Tablet",
     rowNoteBody =
-      "ប្រព័ន្ធ Android / HarmonyOS មិនអនុញ្ញាតឱ្យកម្មវិធីធម្មតាបើកកុងតាក់ USB Tethering ដោយស្ងាត់ៗទេ។ កម្មវិធីនេះជួយរកឃើញពេលដោត USB និងនាំអ្នកទៅកាន់ទំព័រកំណត់ភ្លាមៗ ឬកំណត់ Default USB ឱ្យបើកស្វ័យប្រវត្តិ។",
+      "Huawei MatePad SE 11 (Wi-Fi) លាក់ជម្រើស USB tethering ក្នុង Settings (បង្ហាញតែ Wi-Fi bridge និង Bluetooth tethering)។ សូមប្រើ 'USB Proxy (No Root)' ខាងក្រោម ឬ Wi-Fi bridge ដើម្បីចែករំលែកអ៊ីនធឺណិតជំនួស!",
     sectionConnectivity = "ស្ថានភាពបណ្តាញសកម្ម",
     sectionTraffic = "ល្បឿន និងចរាចរណ៍ទិន្នន័យ",
     sectionUsbHardware = "ស្ថានភាពផ្នែករឹង USB",
@@ -288,6 +308,22 @@ val KhmerStrings =
     msgLogsCleared = "បានលុបកំណត់ហេតុទាំងអស់",
     msgRefreshed = "បានធ្វើបច្ចុប្បន្នភាពស្ថានភាព",
     msgUpToDate = "ទិន្នន័យថ្មីបំផុត",
+    sectionUsbProxy = "USB Proxy (ដំណោះស្រាយពេលគ្មាន USB tethering)",
+    proxyTitle = "USB Proxy Server (No Root)",
+    proxySubtitle = "ចែករំលែក Wi-Fi របស់ Tablet ទៅកុំព្យូទ័រតាមខ្សែ USB ដោយប្រើ ADB forward",
+    proxyCmdLabel = "Command លើកុំព្យូទ័រ (ដោត USB + បើក USB debugging)",
+    proxySettingLabel = "កំណត់ HTTP Proxy លើកុំព្យូទ័រ៖",
+    copyBtn = "ចម្លង",
+    proxyActiveBadge = "កំពុងដំណើរការ",
+    proxyStoppedBadge = "បានបិទ",
+    proxyStatsLabel = "ការតភ្ជាប់",
+    msgProxyStarted = "បានបើក USB Proxy Server លើ 127.0.0.1:8080",
+    msgProxyStopped = "បានបិទ USB Proxy Server",
+    msgProxyFailed = "មិនអាចបើក port 8080 បានទេ",
+    msgCommandCopied = "បានចម្លង command រួចរាល់",
+    wifiOnlyNoticeTitle = "សម្រាប់ Huawei MatePad SE 11 (Wi-Fi)",
+    wifiOnlyNoticeBody =
+      "Tablet នេះគ្មានម៉ឺនុយ USB tethering ទេ។ អ្នកមាន ៣ ជម្រើស៖ ១) ប្រើ USB Proxy Server ក្នុងកម្មវិធីនេះជាមួយ adb forward, ២) បើក Wi-Fi bridge ឬ ៣) បើក Bluetooth tethering។",
   )
 
 val EnglishStrings =
@@ -334,15 +370,15 @@ val EnglishStrings =
     rowUsbTetherDesc = "Share your tablet's Internet connection using a USB cable.",
     rowBtTetherTitle = "Bluetooth tethering",
     rowBtTetherDesc = "Allow this tablet's network connection to be shared via Bluetooth.",
-    rowHotspotTitle = "Personal Hotspot & AP",
-    rowHotspotDesc = "Manage Security, AP band (2.4 GHz), and inactivity timeout.",
+    rowHotspotTitle = "Wi-Fi bridge / Hotspot",
+    rowHotspotDesc = "Share your current Wi-Fi network wirelessly (built into your tablet).",
     rowAutoNotifyTitle = "Auto-Notify on USB Plug-in",
     rowAutoNotifyDesc = "Monitor USB cable attachment and show a one-tap alert.",
     rowSecurityLabel = "Security",
     rowApBandLabel = "AP band",
-    rowNoteTitle = "Huawei / Android Permission Note",
+    rowNoteTitle = "No USB tethering on your tablet?",
     rowNoteBody =
-      "Standard Android and HarmonyOS apps cannot silently flip the OS USB tethering switch without system privileges. This app detects plug-in in real time, opens the exact settings page in one tap, and guides you to enable auto-tethering via Default USB configuration.",
+      "Wi-Fi-only Huawei MatePad SE 11 hides the USB tethering switch in Settings (showing only Wi-Fi bridge and Bluetooth tethering). Use the built-in USB Proxy Server below with adb forward, or turn on Wi-Fi bridge!",
     sectionConnectivity = "Active Upstream Network",
     sectionTraffic = "Live Speed & Traffic",
     sectionUsbHardware = "USB Hardware State",
@@ -405,6 +441,22 @@ val EnglishStrings =
     msgLogsCleared = "Event log cleared",
     msgRefreshed = "Telemetry refreshed",
     msgUpToDate = "Live telemetry active",
+    sectionUsbProxy = "USB Proxy (For Tablets Without USB Tethering)",
+    proxyTitle = "USB Proxy Server (No Root)",
+    proxySubtitle = "Share this tablet's Wi-Fi to a PC over USB via ADB port forwarding",
+    proxyCmdLabel = "Run on PC (USB connected + USB debugging enabled)",
+    proxySettingLabel = "Set PC HTTP/HTTPS Proxy to:",
+    copyBtn = "Copy",
+    proxyActiveBadge = "Running",
+    proxyStoppedBadge = "Stopped",
+    proxyStatsLabel = "Active",
+    msgProxyStarted = "USB Proxy Server running on 127.0.0.1:8080",
+    msgProxyStopped = "USB Proxy Server stopped",
+    msgProxyFailed = "Failed to bind port 8080",
+    msgCommandCopied = "Copied command to clipboard",
+    wifiOnlyNoticeTitle = "Huawei MatePad SE 11 (Wi-Fi) Note",
+    wifiOnlyNoticeBody =
+      "Because this tablet omits the native USB tethering switch, use the built-in USB Proxy Server with adb forward, or share wirelessly with Wi-Fi bridge / Bluetooth tethering.",
   )
 
 fun stringsFor(language: AppLanguage): AppStrings =

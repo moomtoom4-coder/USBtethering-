@@ -20,6 +20,7 @@ import com.example.data.TetherPreferences
 import com.example.data.TetherStatus
 import com.example.data.TetherUiState
 import com.example.data.UsbNetworkMonitor
+import com.example.proxy.LocalUsbProxyServer
 import com.example.service.UsbMonitorService
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
@@ -68,6 +69,7 @@ class TetherViewModel(application: Application) : AndroidViewModel(application) 
     registerDynamicReceivers()
     refreshTelemetry()
     startServiceObservation()
+    startProxyObservation()
     startPollingLoop()
   }
 
@@ -75,6 +77,23 @@ class TetherViewModel(application: Application) : AndroidViewModel(application) 
     viewModelScope.launch {
       UsbMonitorService.isRunning.collect { running ->
         _uiState.update { it.copy(isMonitorRunning = running) }
+      }
+    }
+  }
+
+  private fun startProxyObservation() {
+    viewModelScope.launch {
+      LocalUsbProxyServer.state.collect { proxy ->
+        _uiState.update {
+          it.copy(
+            isProxyRunning = proxy.isRunning,
+            proxyPort = proxy.port,
+            proxyConnections = proxy.activeConnections,
+            proxyRequests = proxy.totalRequests,
+            proxyBytes = proxy.bytesTransferred,
+            proxyError = proxy.errorMessage,
+          )
+        }
       }
     }
   }
@@ -210,6 +229,26 @@ class TetherViewModel(application: Application) : AndroidViewModel(application) 
     emitMessage(if (ok) MSG_SETTINGS_OPENED else MSG_SETTINGS_FAILED)
   }
 
+  fun toggleProxy(enable: Boolean) {
+    if (enable) {
+      val started = LocalUsbProxyServer.start(LocalUsbProxyServer.DEFAULT_PORT)
+      if (started) {
+        appendLog(LogEventType.PROXY_STARTED, "127.0.0.1:${LocalUsbProxyServer.DEFAULT_PORT}")
+        emitMessage(MSG_PROXY_STARTED)
+      } else {
+        emitMessage(MSG_PROXY_FAILED)
+      }
+    } else {
+      LocalUsbProxyServer.stop()
+      appendLog(LogEventType.PROXY_STOPPED)
+      emitMessage(MSG_PROXY_STOPPED)
+    }
+  }
+
+  fun notifyCommandCopied() {
+    emitMessage(MSG_COMMAND_COPIED)
+  }
+
   fun enableMonitorService() {
     val ok = UsbMonitorService.start(appContext)
     if (ok) {
@@ -291,5 +330,9 @@ class TetherViewModel(application: Application) : AndroidViewModel(application) 
     const val MSG_SESSION_RESET = "session_reset"
     const val MSG_LOGS_CLEARED = "logs_cleared"
     const val MSG_REFRESHED = "refreshed"
+    const val MSG_PROXY_STARTED = "proxy_started"
+    const val MSG_PROXY_STOPPED = "proxy_stopped"
+    const val MSG_PROXY_FAILED = "proxy_failed"
+    const val MSG_COMMAND_COPIED = "command_copied"
   }
 }

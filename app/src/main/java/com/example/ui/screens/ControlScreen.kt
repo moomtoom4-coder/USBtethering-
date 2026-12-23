@@ -20,7 +20,9 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Bluetooth
+import androidx.compose.material.icons.rounded.ContentCopy
 import androidx.compose.material.icons.rounded.DeveloperMode
+import androidx.compose.material.icons.rounded.Hub
 import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.NotificationsActive
 import androidx.compose.material.icons.rounded.Router
@@ -32,6 +34,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
@@ -43,9 +46,11 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -58,9 +63,11 @@ import com.example.ui.components.SettingsGroupCard
 import com.example.ui.components.SettingsToggleRow
 import com.example.ui.components.StatusPulseBadge
 import com.example.ui.components.TelemetryMiniCard
+import com.example.ui.components.formatBytes
 import com.example.ui.components.formatRate
 import com.example.ui.components.statusAccentColor
 import com.example.ui.i18n.AppStrings
+import com.example.ui.theme.MonoFontFamily
 
 @Composable
 fun ControlScreen(
@@ -71,6 +78,8 @@ fun ControlScreen(
   onOpenHotspotSettings: () -> Unit,
   onOpenDeveloperOptions: () -> Unit,
   onToggleMonitor: (Boolean) -> Unit,
+  onToggleProxy: (Boolean) -> Unit,
+  onCommandCopied: () -> Unit,
   modifier: Modifier = Modifier,
 ) {
   if (isWideLayout) {
@@ -101,6 +110,12 @@ fun ControlScreen(
             modifier = Modifier.weight(0.92f),
             verticalArrangement = Arrangement.spacedBy(16.dp),
           ) {
+            UsbProxyCard(
+              state = state,
+              strings = strings,
+              onToggleProxy = onToggleProxy,
+              onCommandCopied = onCommandCopied,
+            )
             MirrorSettingsSection(
               state = state,
               strings = strings,
@@ -128,6 +143,14 @@ fun ControlScreen(
         )
       }
       item { LiveTelemetryStrip(state = state, strings = strings) }
+      item {
+        UsbProxyCard(
+          state = state,
+          strings = strings,
+          onToggleProxy = onToggleProxy,
+          onCommandCopied = onCommandCopied,
+        )
+      }
       item {
         MirrorSettingsSection(
           state = state,
@@ -375,6 +398,117 @@ private fun MirrorSettingsSection(
         onToggle = onToggleMonitor,
         testTag = "auto_notify_switch_row",
       )
+    }
+  }
+}
+
+@Composable
+private fun UsbProxyCard(
+  state: TetherUiState,
+  strings: AppStrings,
+  onToggleProxy: (Boolean) -> Unit,
+  onCommandCopied: () -> Unit,
+) {
+  @Suppress("DEPRECATION")
+  val clipboard = LocalClipboardManager.current
+  val adbCommand = "adb forward tcp:${state.proxyPort} tcp:${state.proxyPort}"
+  val accent =
+    if (state.isProxyRunning) MaterialTheme.colorScheme.primary
+    else MaterialTheme.colorScheme.onSurfaceVariant
+
+  Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+    SectionHeader(
+      title = strings.sectionUsbProxy,
+      trailing = if (state.isProxyRunning) strings.proxyActiveBadge else strings.proxyStoppedBadge,
+    )
+    SettingsGroupCard {
+      SettingsToggleRow(
+        icon = Icons.Rounded.Hub,
+        iconTint = MaterialTheme.colorScheme.primary,
+        title = strings.proxyTitle,
+        subtitle = strings.proxySubtitle,
+        checked = state.isProxyRunning,
+        statusPill = ":${state.proxyPort}",
+        onToggle = onToggleProxy,
+        testTag = "usb_proxy_switch_row",
+      )
+      HorizontalDivider(
+        color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f),
+        modifier = Modifier.padding(horizontal = 16.dp),
+      )
+      Column(
+        modifier = Modifier.fillMaxWidth().padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp),
+      ) {
+        if (state.isProxyRunning) {
+          Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+          ) {
+            Text(
+              text = "${strings.proxyStatsLabel}: ${state.proxyConnections} • Req: ${state.proxyRequests}",
+              style = MaterialTheme.typography.labelSmall.copy(fontFamily = MonoFontFamily),
+              color = accent,
+            )
+            Text(
+              text = formatBytes(state.proxyBytes),
+              style = MaterialTheme.typography.labelSmall.copy(fontFamily = MonoFontFamily),
+              color = MaterialTheme.colorScheme.onSurface,
+            )
+          }
+        }
+        Text(
+          text = strings.proxyCmdLabel,
+          style = MaterialTheme.typography.labelSmall,
+          color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        Surface(
+          modifier = Modifier.fillMaxWidth(),
+          shape = RoundedCornerShape(12.dp),
+          color = MaterialTheme.colorScheme.surfaceContainerLowest,
+          border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f)),
+        ) {
+          Row(
+            modifier = Modifier.fillMaxWidth().padding(start = 12.dp, end = 4.dp, top = 4.dp, bottom = 4.dp),
+            verticalAlignment = Alignment.CenterVertically,
+          ) {
+            Text(
+              text = adbCommand,
+              style = MaterialTheme.typography.bodySmall.copy(fontFamily = MonoFontFamily),
+              color = MaterialTheme.colorScheme.primary,
+              modifier = Modifier.weight(1f),
+              maxLines = 1,
+              overflow = TextOverflow.Ellipsis,
+            )
+            IconButton(
+              onClick = {
+                clipboard.setText(AnnotatedString(adbCommand))
+                onCommandCopied()
+              },
+              modifier = Modifier.testTag("copy_adb_command_button"),
+            ) {
+              Icon(
+                imageVector = Icons.Rounded.ContentCopy,
+                contentDescription = strings.copyBtn,
+                tint = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.size(18.dp),
+              )
+            }
+          }
+        }
+        Text(
+          text = "${strings.proxySettingLabel} 127.0.0.1:${state.proxyPort}",
+          style = MaterialTheme.typography.bodySmall.copy(fontFamily = MonoFontFamily),
+          color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        if (!state.proxyError.isNullOrBlank()) {
+          Text(
+            text = state.proxyError,
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.error,
+          )
+        }
+      }
     }
   }
 }

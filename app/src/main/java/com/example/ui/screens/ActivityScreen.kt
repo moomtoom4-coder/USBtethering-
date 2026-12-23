@@ -351,6 +351,8 @@ private fun eventIconAndColor(
     LogEventType.USB_DISCONNECTED -> Icons.Rounded.UsbOff to MaterialTheme.colorScheme.onSurfaceVariant
     LogEventType.TETHER_ACTIVE -> Icons.Rounded.Usb to MaterialTheme.colorScheme.primary
     LogEventType.TETHER_STOPPED -> Icons.Rounded.PowerOff to MaterialTheme.colorScheme.onSurfaceVariant
+    LogEventType.PROXY_STARTED -> Icons.Rounded.Usb to MaterialTheme.colorScheme.primary
+    LogEventType.PROXY_STOPPED -> Icons.Rounded.PowerOff to MaterialTheme.colorScheme.onSurfaceVariant
     LogEventType.SETTINGS_OPENED -> Icons.Rounded.Settings to MaterialTheme.colorScheme.secondary
     LogEventType.DEV_OPTIONS_OPENED -> Icons.Rounded.DeveloperMode to MaterialTheme.colorScheme.tertiary
     LogEventType.MONITOR_STARTED -> Icons.Rounded.NotificationsActive to MaterialTheme.colorScheme.primary
