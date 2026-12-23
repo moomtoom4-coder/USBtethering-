@@ -1,0 +1,16 @@
+<resources>
+    <string name="app_name">USB Tether SE</string>
+    <string name="tile_label">USB Tether</string>
+    <string name="notification_channel_monitor_name">USB Connection Monitor</string>
+    <string name="notification_channel_monitor_desc">Keeps watching for USB cable plug-in to open USB tethering quickly</string>
+    <string name="notification_channel_alert_name">USB Plug-in Alerts</string>
+    <string name="notification_channel_alert_desc">Alerts with one-tap shortcut when a USB cable is connected</string>
+    <string name="notification_monitor_title">USB Monitor Active</string>
+    <string name="notification_monitor_waiting">Waiting for USB cable to share internet</string>
+    <string name="notification_monitor_usb_ready">USB connected • Tap to enable USB tethering</string>
+    <string name="notification_monitor_tethering_active">USB tethering is active</string>
+    <string name="notification_action_open_settings">Open Settings</string>
+    <string name="notification_action_stop">Stop</string>
+    <string name="hero_banner_cd">Tablet connected via glowing teal USB-C cable to laptop</string>
+    <string name="error_no_settings_activity">Unable to open system settings on this device.</string>
+</resources>

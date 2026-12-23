@@ -1,0 +1,6 @@
+{
+  "name": "USB Tether SE",
+  "description": "USB tethering companion and real-time connection monitor designed for Huawei MatePad 11 SE.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
